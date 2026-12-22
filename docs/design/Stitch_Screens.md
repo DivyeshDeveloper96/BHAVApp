@@ -30,6 +30,9 @@ Many screens exist twice in the project. The **Use** column is the later version
 | OTP | `lib/modules/auth/view/otp_screen.dart` | Built (6 boxes, 40 s resend timer, error banner) |
 | Registration Step 3 | `lib/modules/auth/view/registration_step3_screen.dart` | Built (validation, date picker) |
 | Home | `lib/modules/home/view/home_screen.dart` | Built with sample content; drawer and floating 3-tab bar (Home, Sadhana, Profile) work |
+| Sadhana Report: Devotee Journal Home | `lib/modules/sadhana/view/sadhana_home_screen.dart` | Built (current week, draft banner, this-week action, previous reports, loading, error and empty states, pull to refresh). Report form buttons show "Coming soon" until the Add Report screens are built |
+
+The bottom bar (`lib/widgets/app_bottom_nav.dart`) and the side drawer (`lib/widgets/app_drawer.dart`) are shared by all tab screens. The Stitch Sadhana screen shows a 5-tab bar; the app uses the 3 tabs you asked for.
 
 API calls on these screens go through `ApiService`. Until the endpoints are configured, a **debug build** continues to the next screen as if the call succeeded (`lib/utils/design_preview.dart`). A **release build** never does, so a missing configuration cannot skip login.
 
