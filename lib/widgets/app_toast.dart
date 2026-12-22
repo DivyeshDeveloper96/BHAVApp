@@ -7,8 +7,23 @@ import 'package:get/get.dart';
 class AppToast {
   const AppToast._();
 
+  /// Test seam: GetX keeps its snackbar queue in static state, which leaks
+  /// between widget tests. Tests that do not check toasts turn them off.
+  @visibleForTesting
+  static bool suppress = false;
+
   static void show(String title, {String? message, bool isError = false}) {
-    if (Get.context == null) return;
+    if (suppress) return;
+    // A message is never worth breaking the flow that asked for it.
+    if (Get.overlayContext == null) return;
+    try {
+      _show(title, message, isError);
+    } catch (e) {
+      debugPrint('[AppToast] Could not show "$title": $e');
+    }
+  }
+
+  static void _show(String title, String? message, bool isError) {
     Get.rawSnackbar(
       backgroundColor: AppColors.textPrimary,
       borderRadius: 12,

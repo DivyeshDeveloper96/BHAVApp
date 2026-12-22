@@ -2,6 +2,7 @@ import 'package:bhavapp/core/network/api_input.dart';
 import 'package:bhavapp/core/network/api_service.dart';
 import 'package:bhavapp/core/navigation/page_identifier.dart';
 import 'package:bhavapp/helper/base_controller.dart';
+import 'package:bhavapp/modules/sadhana/data/sadhana_draft_store.dart';
 import 'package:bhavapp/modules/sadhana/model/sadhana_models.dart';
 import 'package:bhavapp/utils/design_preview.dart';
 import 'package:bhavapp/widgets/app_toast.dart';
@@ -32,7 +33,11 @@ class SadhanaController extends BaseController {
     errorText.value = null;
 
     if (DesignPreview.canBypass(ApiInput.getSadhanaReports)) {
-      overview.value = SadhanaSampleData.build(now());
+      // Sample data, with the real saved draft when there is one.
+      overview.value = await _withSavedDraft(
+        SadhanaSampleData.build(now()),
+        keepSampleDraft: true,
+      );
       return;
     }
 
@@ -42,7 +47,7 @@ class SadhanaController extends BaseController {
     );
     if (res?.isSuccess == true) {
       try {
-        overview.value = _parse(res!.data);
+        overview.value = await _withSavedDraft(_parse(res!.data));
       } catch (_) {
         errorText.value = 'We could not read your reports. Please try again.';
       }
@@ -52,6 +57,26 @@ class SadhanaController extends BaseController {
               ? res!.message
               : 'We could not load your reports. Please try again.';
     }
+  }
+
+  /// Shows the draft saved on this device for the current week. A draft for
+  /// another week is ignored. [keepSampleDraft] leaves the sample draft in
+  /// place when nothing is saved (design preview only).
+  Future<SadhanaOverview> _withSavedDraft(
+    SadhanaOverview data, {
+    bool keepSampleDraft = false,
+  }) async {
+    final saved = await SadhanaDraftStore.load();
+    if (saved != null && saved.weekStart == data.periodStart) {
+      return data.withDraft(
+        SadhanaDraft(
+          start: data.periodStart,
+          end: data.periodEnd,
+          step: saved.step,
+        ),
+      );
+    }
+    return keepSampleDraft ? data : data.withDraft(null);
   }
 
   /// TODO(api): adapt once the response shape is known. Today it accepts a
@@ -68,13 +93,25 @@ class SadhanaController extends BaseController {
     return SadhanaOverview.fromReports(reports, now());
   }
 
-  // The report form screens come next.
-  void newReport() => _formSoon();
-  void resumeDraft() => _formSoon();
+  /// Opens the weekly report wizard for the current week. A saved draft for
+  /// the same week is restored there. Refreshes the list when the user returns.
+  Future<void> newReport() async {
+    final data = overview.value;
+    if (data == null) return;
+    await Get.toNamed(
+      PageIdentifier.sadhanaEntry.path,
+      arguments: SadhanaWeek(data.periodStart, data.periodEnd),
+    );
+    await load();
+  }
+
+  Future<void> resumeDraft() => newReport();
+
+  // Viewing a submitted report is a later screen.
   void openReport(SadhanaReport report) => _formSoon();
 
   void _formSoon() => AppToast.show(
     'Coming soon',
-    message: 'The weekly report form is the next screen.',
+    message: 'Viewing a submitted report is a later screen.',
   );
 }
