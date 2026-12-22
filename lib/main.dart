@@ -1,34 +1,19 @@
-import 'package:bhavapp/flutter_options.dart';
-import 'package:bhavapp/routes/page_factory.dart';
-import 'package:bhavapp/routes/page_identifier.dart';
-import 'package:bhavapp/shared/AppConstants.dart';
-import 'package:bhavapp/shared/env_config.dart';
-import 'package:bhavapp/shared/shared_pref_manager.dart';
+import 'package:bhavapp/core/di/app_binding.dart';
+import 'package:bhavapp/core/navigation/page_factory.dart';
+import 'package:bhavapp/core/navigation/page_identifier.dart';
+import 'package:bhavapp/core/network/offline_mutation_queue.dart';
+import 'package:bhavapp/core/theme/app_theme.dart';
+import 'package:bhavapp/services/app_init_service.dart';
+import 'package:bhavapp/services/session_service.dart';
+import 'package:bhavapp/utils/app_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import 'core/network/Base/Network Manager/NetworkUtilis.dart';
-import 'core/themes/app_theme.dart';
-import 'core/themes/theme_controller.dart';
-import 'modules/home/home_controller.dart';
-import 'modules/youtubeSample/controllers/youtube_controller.dart';
-import 'modules/youtubeSample/services/youtube_api_service.dart';
-import 'package:firebase_core/firebase_core.dart';
-
-void main() async {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-
-  // Core services
-  await SharedPrefManager.instance.init();
-  await Get.putAsync(() => ConnectivityService().init());
-  await Get.putAsync(() => AuthState().init());
-
-  // Controllers
-  Get.put(ThemeController());
-  Get.put(HomeController());
-  Get.put(YouTubeController(YouTubeApiService(EnvConfig.youtubeApiKey)));
-
+  await AppInitService.instance.initialize();
+  AppInitService.instance.startOfflineReplay(OfflineMutationQueue().processQueue);
+  SessionService.instance.initialize();
   runApp(const MyApp());
 }
 
@@ -37,18 +22,14 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final themeController = Get.find<ThemeController>();
-
-    return Obx(
-      () => GetMaterialApp(
-        debugShowCheckedModeBanner: false,
-        title: "Spiritual Base App",
-        theme: AppTheme.lightTheme,
-        darkTheme: AppTheme.darkTheme,
-        themeMode: themeController.themeMode.value,
-        initialRoute: PageIdentifier.initial.name,
-        getPages: PageFactory.getPages,
-      ),
+    return GetMaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: AppConstants.current.appName,
+      initialBinding: AppBinding(),
+      theme: AppTheme.light,
+      themeMode: ThemeMode.light,
+      initialRoute: PageIdentifier.initial.path,
+      getPages: PageFactory.getPages,
     );
   }
 }
