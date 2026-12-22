@@ -13,6 +13,48 @@ Status: PLAN ONLY. No code has been changed.
 
 ---
 
+## Execution status (2026-12-22)
+
+All three tasks were executed after approval. Defaults used for the open questions are listed at the end of this section.
+
+| Task | Result | Evidence |
+|------|--------|----------|
+| 1. Commit current code and push to `main` | Done | Commits `efffa1d` (snapshot) and `0e9a062` (merge), pushed to `dev_divyaShyamDas` and `main` |
+| 1. Backup of old code in one folder | Done | `legacy/lib_old/` (current code) and `legacy/lib_main_old/` (previous `main`). Tags `pre-revamp-backup` and `main-before-revamp` |
+| 1. Core foundation ported from Diksha | Done on branch `revamp/core-foundation` | `flutter analyze`: no issues. `flutter test`: 12 tests pass. `flutter build apk --debug`: succeeds |
+| 2. Stitch via MCP | Done | Project `6396100755044634195` read and written through MCP |
+| 3. Design screens for Login/Registration, Profile, Sadhana Report, Home | Index written, 3 missing screens generated | `docs/design/Stitch_Screens.md` |
+| 3. API integration | Not started (waiting on API details) | Q6 to Q10 below |
+
+### What changed in the repo (branch `revamp/core-foundation`)
+
+- `lib/` rebuilt from the Diksha core. Old code is under `legacy/`, excluded from the analyzer.
+- Ported: network layer (secure client, token refresh, certificate pinning, cache, ETag, offline queue, logger with masking), secure storage, theme, navigation (`PageIdentifier`/`PageFactory`), DI binding, session service, connectivity service.
+- Theme is built from the Stitch style guide (saffron, Noto Serif, Plus Jakarta Sans, light only) instead of Diksha's blue/Poppins.
+- Endpoints, request fields and the response envelope are placeholders (`lib/core/network/api_paths.dart`, `ApiEnvelope` in `base_response.dart`). The parser accepts both `success/message/data` and `ResponseStatus/ResponseMessage/Data` until the real API is confirmed. An unconfigured endpoint returns a clear "not available yet" failure and makes no network call.
+- Base URLs come from `--dart-define=AUTH_BASE_URL=... --dart-define=API_BASE_URL=...`. Nothing is hard-coded.
+- Screens are placeholders (`PlaceholderScreen`) except a splash that routes to Login or Home.
+- Two intentional differences from Diksha: concurrent 401s share one token refresh (Diksha's queued requests could hang if the refresh failed), and OTP/login calls are never queued for offline replay.
+
+### Notes
+
+- The previous `main` had one extra commit (Firebase/Google login, signup, profile). It was kept in history and in `legacy/lib_main_old/`, not merged into the tree. Restore it from tag `main-before-revamp` if needed.
+- Firebase is still initialised from `lib/flutter_options.dart` (Android only). iOS is not configured, as before.
+- Not verified: iOS build, real devices, and any live API call.
+
+### Defaults I applied for the open questions
+
+| Q | Default used |
+|---|---|
+| Q1 | Committed the work and merged `origin/main` into it with the "ours" strategy, then pushed to `main` (not a PR) |
+| Q2 | Backup inside the repo at `legacy/` |
+| Q3 | Later Stitch version of each duplicate screen is final (see `docs/design/Stitch_Screens.md`) |
+| Q4 | Diksha code reuse treated as allowed |
+| Q5 | Profile: an existing hidden screen was found; an Edit Profile screen was added |
+| Q6 to Q10 | Still open. API details are needed to finish the integration |
+
+---
+
 ## Task 1: Backup and core foundation migration
 
 ### 1.1 Current state of this repo (verified)
@@ -224,10 +266,10 @@ Screen IDs are within project `6396100755044634195`. The project contains older 
 
 ### 3.2 Design work still needed in Stitch
 
-1. Profile screens: view profile, edit profile, (optional) settings/logout.
-2. Registration Steps 1 and 2 (Step 3 exists).
-3. Mobile version of the navigation drawer.
-4. Pick the final version of each duplicated screen.
+1. ~~Profile screens~~ Done: view/settings screen already existed (hidden), Edit Profile generated.
+2. ~~Registration Steps 1 and 2~~ Done: generated.
+3. Mobile version of the navigation drawer (still open).
+4. ~~Pick the final version of each duplicated screen~~ Done by default rule, see `docs/design/Stitch_Screens.md`.
 
 ### 3.3 Build order (per feature)
 
