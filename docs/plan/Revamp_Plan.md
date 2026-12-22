@@ -37,6 +37,10 @@ Splash, Login, OTP, Registration Step 3 and Home are built from the Stitch desig
 - Not verified: how the screens look on a device or emulator (none was reachable), iOS build.
 - Home content and images are sample data. Home images are placeholders because the Stitch image URLs could not be copied reliably.
 
+### Sadhana Report home (2026-12-22, branch `feature/sadhana-home`)
+
+Built from Stitch screen `c7683b65d59641d89cf540a53e4ca8dc`. Weeks run Monday to Sunday and follow today's date. Until the Sadhana API is configured, a debug build shows sample content (from the design); a release build calls `ApiService.getSadhanaReports`. The response field names (`period_start`, `period_end`, `status`, `japa_rounds`, `seva_hours`) are assumptions marked `TODO(api)` in `sadhana_models.dart`. Next screens: Add Report Steps 1 to 4, Review, Success, View Submitted, Resume Draft.
+
 ### What changed in the repo (branch `revamp/core-foundation`)
 
 - `lib/` rebuilt from the Diksha core. Old code is under `legacy/`, excluded from the analyzer.

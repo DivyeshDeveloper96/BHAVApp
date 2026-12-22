@@ -1,5 +1,8 @@
 import 'package:bhavapp/core/di/auth_module.dart';
 import 'package:bhavapp/core/di/home_module.dart';
+import 'package:bhavapp/core/di/sadhana_module.dart';
+import 'package:bhavapp/modules/sadhana/view/sadhana_home_screen.dart';
+import 'package:bhavapp/widgets/app_bottom_nav.dart';
 import 'package:bhavapp/modules/auth/view/login_screen.dart';
 import 'package:bhavapp/modules/auth/view/otp_screen.dart';
 import 'package:bhavapp/modules/auth/view/registration_step3_screen.dart';
@@ -40,9 +43,9 @@ enum PageIdentifier {
       case PageIdentifier.home:
         return const HomeScreen();
       case PageIdentifier.profile:
-        return const PlaceholderScreen(title: 'Profile');
+        return const PlaceholderScreen(title: 'Profile', tab: AppTab.profile);
       case PageIdentifier.sadhanaReport:
-        return const PlaceholderScreen(title: 'Sadhana Report');
+        return const SadhanaHomeScreen();
     }
   }
 
@@ -57,6 +60,8 @@ enum PageIdentifier {
         return RegistrationBinding();
       case PageIdentifier.home:
         return HomeBinding();
+      case PageIdentifier.sadhanaReport:
+        return SadhanaBinding();
       default:
         return null;
     }
