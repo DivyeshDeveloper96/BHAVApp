@@ -1,3 +1,9 @@
+import 'package:bhavapp/core/di/auth_module.dart';
+import 'package:bhavapp/core/di/home_module.dart';
+import 'package:bhavapp/modules/auth/view/login_screen.dart';
+import 'package:bhavapp/modules/auth/view/otp_screen.dart';
+import 'package:bhavapp/modules/auth/view/registration_step3_screen.dart';
+import 'package:bhavapp/modules/home/view/home_screen.dart';
 import 'package:bhavapp/modules/placeholder/placeholder_screen.dart';
 import 'package:bhavapp/modules/splash/splash_screen.dart';
 import 'package:flutter/widgets.dart';
@@ -26,13 +32,13 @@ enum PageIdentifier {
       case PageIdentifier.splash:
         return const SplashScreen();
       case PageIdentifier.login:
-        return const PlaceholderScreen(title: 'Login');
+        return const LoginScreen();
       case PageIdentifier.otp:
-        return const PlaceholderScreen(title: 'OTP Verification');
+        return const OtpScreen();
       case PageIdentifier.registration:
-        return const PlaceholderScreen(title: 'Registration');
+        return const RegistrationStep3Screen();
       case PageIdentifier.home:
-        return const PlaceholderScreen(title: 'Home');
+        return const HomeScreen();
       case PageIdentifier.profile:
         return const PlaceholderScreen(title: 'Profile');
       case PageIdentifier.sadhanaReport:
@@ -41,5 +47,18 @@ enum PageIdentifier {
   }
 
   /// Controllers created for a route. Null when the screen needs none.
-  static Bindings? getBinding(PageIdentifier id) => null;
+  static Bindings? getBinding(PageIdentifier id) {
+    switch (id) {
+      case PageIdentifier.login:
+        return LoginBinding();
+      case PageIdentifier.otp:
+        return OtpBinding();
+      case PageIdentifier.registration:
+        return RegistrationBinding();
+      case PageIdentifier.home:
+        return HomeBinding();
+      default:
+        return null;
+    }
+  }
 }

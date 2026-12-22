@@ -5,10 +5,7 @@ import 'package:bhavapp/core/sharedPreference/shared_pref_manager.dart';
 ///
 /// Auth tokens and user data live in [SecureStorage] and are reached only
 /// through the typed extension below.
-enum SharedPrefKey {
-  isLoggedIn,
-  isRegistrationDone,
-}
+enum SharedPrefKey { isLoggedIn, isRegistrationDone }
 
 extension SharedPrefAuth on SharedPrefManager {
   Future<bool> isLoggedIn() async =>

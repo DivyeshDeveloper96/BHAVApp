@@ -28,9 +28,7 @@ class DefaultFirebaseOptions {
           'Linux is not configured for this Firebase project.',
         );
       default:
-        throw UnsupportedError(
-          'This platform is not supported.',
-        );
+        throw UnsupportedError('This platform is not supported.');
     }
   }
 

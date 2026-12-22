@@ -27,24 +27,24 @@ class QueuedMutation {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'apiInputName': apiInputName,
-        'modelJson': modelJson,
-        'jwtToken': jwtToken,
-        'pathParam': pathParam,
-        'createdAt': createdAt.toIso8601String(),
-        'retryCount': retryCount,
-      };
+    'id': id,
+    'apiInputName': apiInputName,
+    'modelJson': modelJson,
+    'jwtToken': jwtToken,
+    'pathParam': pathParam,
+    'createdAt': createdAt.toIso8601String(),
+    'retryCount': retryCount,
+  };
 
   factory QueuedMutation.fromJson(Map<String, dynamic> json) => QueuedMutation(
-        id: json['id'] as String,
-        apiInputName: json['apiInputName'] as String,
-        modelJson: json['modelJson'] as String?,
-        jwtToken: json['jwtToken'] as String?,
-        pathParam: json['pathParam'] as String?,
-        createdAt: DateTime.parse(json['createdAt'] as String),
-        retryCount: json['retryCount'] as int? ?? 0,
-      );
+    id: json['id'] as String,
+    apiInputName: json['apiInputName'] as String,
+    modelJson: json['modelJson'] as String?,
+    jwtToken: json['jwtToken'] as String?,
+    pathParam: json['pathParam'] as String?,
+    createdAt: DateTime.parse(json['createdAt'] as String),
+    retryCount: json['retryCount'] as int? ?? 0,
+  );
 }
 
 /// Persists failed mutation requests and replays them when connectivity returns.
@@ -113,7 +113,9 @@ class OfflineMutationQueue {
 
     queue.add(mutation);
     await _persist(queue);
-    debugPrint('[OfflineMutationQueue] Enqueued: ${apiInput.name} (${queue.length} pending)');
+    debugPrint(
+      '[OfflineMutationQueue] Enqueued: ${apiInput.name} (${queue.length} pending)',
+    );
   }
 
   /// Processes all queued mutations. Call this when connectivity is restored.
@@ -136,14 +138,18 @@ class OfflineMutationQueue {
         // Skip expired mutations (older than 24 hours)
         if (DateTime.now().difference(mutation.createdAt).inHours > 24) {
           toRemove.add(mutation.id);
-          debugPrint('[OfflineMutationQueue] Expired: ${mutation.apiInputName}');
+          debugPrint(
+            '[OfflineMutationQueue] Expired: ${mutation.apiInputName}',
+          );
           continue;
         }
 
         // Skip mutations that have exceeded max retries
         if (mutation.retryCount >= maxRetries) {
           toRemove.add(mutation.id);
-          debugPrint('[OfflineMutationQueue] Max retries exceeded: ${mutation.apiInputName}');
+          debugPrint(
+            '[OfflineMutationQueue] Max retries exceeded: ${mutation.apiInputName}',
+          );
           continue;
         }
 
@@ -153,9 +159,13 @@ class OfflineMutationQueue {
         if (success) {
           toRemove.add(mutation.id);
           successCount++;
-          debugPrint('[OfflineMutationQueue] Replayed: ${mutation.apiInputName}');
+          debugPrint(
+            '[OfflineMutationQueue] Replayed: ${mutation.apiInputName}',
+          );
         } else {
-          debugPrint('[OfflineMutationQueue] Retry failed: ${mutation.apiInputName} (attempt ${mutation.retryCount})');
+          debugPrint(
+            '[OfflineMutationQueue] Retry failed: ${mutation.apiInputName} (attempt ${mutation.retryCount})',
+          );
         }
       }
 
@@ -199,9 +209,10 @@ class OfflineMutationQueue {
 
     try {
       final list = jsonDecode(raw) as List<dynamic>;
-      _queue = list
-          .map((e) => QueuedMutation.fromJson(e as Map<String, dynamic>))
-          .toList();
+      _queue =
+          list
+              .map((e) => QueuedMutation.fromJson(e as Map<String, dynamic>))
+              .toList();
     } catch (e) {
       debugPrint('[OfflineMutationQueue] Failed to parse stored queue: $e');
       _queue = [];

@@ -14,7 +14,9 @@ class SecureStorage {
 
   static final SecureStorage instance = SecureStorage._();
 
-  static const _androidOptions = AndroidOptions(encryptedSharedPreferences: true);
+  static const _androidOptions = AndroidOptions(
+    encryptedSharedPreferences: true,
+  );
   static const _iosOptions = IOSOptions(
     accessibility: KeychainAccessibility.first_unlock_this_device,
   );

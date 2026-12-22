@@ -1,12 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 /// Global device categories used across modules for adaptive rendering.
-enum AppDeviceType {
-  mobile,
-  tablet,
-  tv,
-  interactiveDisplay,
-}
+enum AppDeviceType { mobile, tablet, tv, interactiveDisplay }
 
 class AppDeviceBreakpoints {
   const AppDeviceBreakpoints._();
@@ -18,10 +13,7 @@ class AppDeviceBreakpoints {
 }
 
 class AppDeviceInfo {
-  const AppDeviceInfo({
-    required this.size,
-    required this.orientation,
-  });
+  const AppDeviceInfo({required this.size, required this.orientation});
 
   final Size size;
   final Orientation orientation;

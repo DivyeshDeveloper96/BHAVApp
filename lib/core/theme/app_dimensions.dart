@@ -1,4 +1,4 @@
-/// 4/8 spacing rhythm and shape radii (style guide section 5).
+/// Spacing and radii used by the Stitch screens (4/8 rhythm).
 class AppDimens {
   const AppDimens._();
 
@@ -9,11 +9,13 @@ class AppDimens {
   static const space24 = 24.0;
   static const space32 = 32.0;
 
-  static const radiusButton = 12.0;
-  static const radiusInput = 12.0;
+  static const radiusInput = 10.0;
+  static const radiusSegment = 12.0;
   static const radiusCard = 16.0;
-  static const radiusSheet = 24.0;
+  static const radiusCardSm = 12.0;
   static const radiusPill = 999.0;
 
+  static const buttonHeight = 52.0;
+  static const fieldHeight = 48.0;
   static const minTouch = 48.0;
 }

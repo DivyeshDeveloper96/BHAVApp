@@ -27,8 +27,7 @@ class ApiService {
     ApiInput input, {
     BaseRequestModel? model,
     String? pathParam,
-  }) =>
-      _clientFor(input).request<T>(input, model: model, pathParam: pathParam);
+  }) => _clientFor(input).request<T>(input, model: model, pathParam: pathParam);
 
   // ── Auth ────────────────────────────────────────────────────────────────
 
@@ -40,8 +39,10 @@ class ApiService {
 
   Future<BaseResponse<Map<String, dynamic>>?> completeRegistration(
     BaseRequestModel request,
-  ) =>
-      _call<Map<String, dynamic>>(ApiInput.completeRegistration, model: request);
+  ) => _call<Map<String, dynamic>>(
+    ApiInput.completeRegistration,
+    model: request,
+  );
 
   Future<BaseResponse<Map<String, dynamic>>?> logout() =>
       _call<Map<String, dynamic>>(ApiInput.logout);
@@ -69,6 +70,7 @@ class ApiService {
   Future<BaseResponse<dynamic>?> saveSadhanaDraft(BaseRequestModel request) =>
       _call<dynamic>(ApiInput.saveSadhanaDraft, model: request);
 
-  Future<BaseResponse<dynamic>?> submitSadhanaReport(BaseRequestModel request) =>
-      _call<dynamic>(ApiInput.submitSadhanaReport, model: request);
+  Future<BaseResponse<dynamic>?> submitSadhanaReport(
+    BaseRequestModel request,
+  ) => _call<dynamic>(ApiInput.submitSadhanaReport, model: request);
 }

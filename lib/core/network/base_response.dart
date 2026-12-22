@@ -60,7 +60,9 @@ class BaseResponse<T> {
     if (flag is bool) return flag;
     final status = _first(json, ApiEnvelope.statusKeys);
     if (status != null) {
-      return ApiEnvelope.successValues.contains(status.toString().toLowerCase());
+      return ApiEnvelope.successValues.contains(
+        status.toString().toLowerCase(),
+      );
     }
     return json.containsKey('Data') || json.containsKey('data');
   }
@@ -90,16 +92,19 @@ class BaseResponse<T> {
     final meta = json['meta'];
     if (paginationMeta == null && meta is Map<String, dynamic>) {
       final p = meta['pagination'];
-      if (p is Map<String, dynamic>) paginationMeta = PaginationMeta.fromJson(p);
+      if (p is Map<String, dynamic>) {
+        paginationMeta = PaginationMeta.fromJson(p);
+      }
     }
 
     return BaseResponse<T>(
       success: isSuccess,
       errorDescription: isSuccess ? null : (message ?? 'Something went wrong.'),
       error: isSuccess ? null : (message ?? 'error'),
-      data: isSuccess && parseData != null && rawData != null
-          ? parseData(rawData)
-          : null,
+      data:
+          isSuccess && parseData != null && rawData != null
+              ? parseData(rawData)
+              : null,
       statusCode: statusCode,
       pagination: paginationMeta,
     );
@@ -116,7 +121,9 @@ class BaseResponse<T> {
     final meta = rawJson['meta'];
     if (meta is Map<String, dynamic>) {
       final p = meta['pagination'];
-      if (p is Map<String, dynamic>) paginationMeta = PaginationMeta.fromJson(p);
+      if (p is Map<String, dynamic>) {
+        paginationMeta = PaginationMeta.fromJson(p);
+      }
     }
     return BaseResponse<T>(
       success: true,

@@ -3,13 +3,7 @@ import 'dart:convert';
 
 /// Cache groups for targeted invalidation.
 /// Each API endpoint belongs to a group; mutations only invalidate their own group.
-enum CacheGroup {
-  auth,
-  profile,
-  home,
-  sadhana,
-  general,
-}
+enum CacheGroup { auth, profile, home, sadhana, general }
 
 /// In-memory response cache with TTL, group-based invalidation, and LRU eviction.
 class ResponseCache {
@@ -80,10 +74,11 @@ class ResponseCache {
 
   /// Invalidate all entries belonging to a specific group.
   void invalidateGroup(CacheGroup group) {
-    final keysToRemove = _keyGroupMap.entries
-        .where((e) => e.value == group)
-        .map((e) => e.key)
-        .toList();
+    final keysToRemove =
+        _keyGroupMap.entries
+            .where((e) => e.value == group)
+            .map((e) => e.key)
+            .toList();
     for (final key in keysToRemove) {
       _cache.remove(key);
       _keyGroupMap.remove(key);

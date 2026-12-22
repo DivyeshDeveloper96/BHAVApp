@@ -108,7 +108,9 @@ class TokenManager {
 
       // Fresh Dio without interceptors to avoid refresh loops.
       final dio = refreshDioFactory?.call() ?? Dio();
-      final url = ApiInput.refreshToken.url(ApiInput.refreshToken.server.baseUrl);
+      final url = ApiInput.refreshToken.url(
+        ApiInput.refreshToken.server.baseUrl,
+      );
 
       final response = await dio.post(
         url,

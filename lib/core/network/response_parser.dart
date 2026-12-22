@@ -7,13 +7,9 @@ class ParseResult<T> {
   final T? data;
   final String? error;
 
-  const ParseResult.success(this.data)
-      : isSuccess = true,
-        error = null;
+  const ParseResult.success(this.data) : isSuccess = true, error = null;
 
-  const ParseResult.failure(this.error)
-      : isSuccess = false,
-        data = null;
+  const ParseResult.failure(this.error) : isSuccess = false, data = null;
 }
 
 /// Maps each [ApiInput] to the function that turns its response payload into
