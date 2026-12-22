@@ -930,10 +930,13 @@ class _FloatingNav extends StatelessWidget {
 
   static const _items = <(HomeTab, IconData, IconData, String)>[
     (HomeTab.home, Icons.home_outlined, Icons.home, 'Home'),
-    (HomeTab.channel, Icons.campaign_outlined, Icons.campaign, 'Channel'),
-    (HomeTab.media, Icons.video_library_outlined, Icons.video_library, 'Media'),
-    (HomeTab.yatra, Icons.explore_outlined, Icons.explore, 'Yatra'),
-    (HomeTab.care, Icons.self_improvement, Icons.self_improvement, 'Care'),
+    (
+      HomeTab.sadhana,
+      Icons.self_improvement,
+      Icons.self_improvement,
+      'Sadhana',
+    ),
+    (HomeTab.profile, Icons.person_outline, Icons.person, 'Profile'),
   ];
 
   @override
@@ -969,7 +972,7 @@ class _FloatingNav extends StatelessWidget {
                           icon: controller.tab.value == tab ? filled : outlined,
                           label: label,
                           selected: controller.tab.value == tab,
-                          showDot: tab == HomeTab.channel,
+                          showDot: false,
                           onTap: () => controller.selectTab(tab),
                         ),
                       ),

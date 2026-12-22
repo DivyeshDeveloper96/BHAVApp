@@ -246,7 +246,12 @@ void main() {
       expect(find.text('Live Katha & Darshan'), findsOneWidget);
       expect(find.text('Guru Maharaj Channel'), findsOneWidget);
       expect(find.text('Recent Classes'), findsOneWidget);
-      expect(find.text('Care'), findsOneWidget);
+      expect(find.text('Sadhana'), findsOneWidget);
+      expect(find.text('Profile'), findsOneWidget);
+      // Only three tabs.
+      expect(find.text('Channel'), findsNothing);
+      expect(find.text('Media'), findsNothing);
+      expect(find.text('Yatra'), findsNothing);
 
       await tester.drag(find.byType(ListView).first, const Offset(0, -2000));
       await tester.pump();

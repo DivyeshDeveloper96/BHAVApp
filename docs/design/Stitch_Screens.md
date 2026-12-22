@@ -29,7 +29,7 @@ Many screens exist twice in the project. The **Use** column is the later version
 | Login | `lib/modules/auth/view/login_screen.dart` | Built (validation, loading, error toast) |
 | OTP | `lib/modules/auth/view/otp_screen.dart` | Built (6 boxes, 40 s resend timer, error banner) |
 | Registration Step 3 | `lib/modules/auth/view/registration_step3_screen.dart` | Built (validation, date picker) |
-| Home | `lib/modules/home/view/home_screen.dart` | Built with sample content; drawer and floating tab bar work |
+| Home | `lib/modules/home/view/home_screen.dart` | Built with sample content; drawer and floating 3-tab bar (Home, Sadhana, Profile) work |
 
 API calls on these screens go through `ApiService`. Until the endpoints are configured, a **debug build** continues to the next screen as if the call succeeded (`lib/utils/design_preview.dart`). A **release build** never does, so a missing configuration cannot skip login.
 
