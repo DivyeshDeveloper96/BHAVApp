@@ -4,7 +4,6 @@ import 'package:bhavapp/modules/login/verifyOtpModel.dart';
 import 'package:bhavapp/shared/shared_pref_manager.dart';
 
 /// Enum for all Shared Preferences keys
-
 enum SharedPrefKey {
   isLoggedIn,
   isRegistrationDone,
@@ -12,40 +11,35 @@ enum SharedPrefKey {
   userModel,
   userRole,
   dashboarAddSchoolBtnClicked,
-
-  // Add more keys as needed
 }
 
 extension SharedPref on SharedPrefManager {
-  Future<bool> isLoggedIn() async {
-    return await getBool(SharedPrefKey.isLoggedIn) ?? false;
+  bool isLoggedIn() {
+    return getBool(SharedPrefKey.isLoggedIn) ?? false;
   }
 
   Future<void> setLoginStatus(bool status) async {
-    return await saveBool(SharedPrefKey.isLoggedIn, status);
+    await saveBool(SharedPrefKey.isLoggedIn, status);
   }
 
-  //registerd
   Future<void> setRegistrationStatus(bool status) async {
-    return await saveBool(SharedPrefKey.isRegistrationDone, status);
+    await saveBool(SharedPrefKey.isRegistrationDone, status);
   }
 
-  Future<bool> isRegistrationDone() async {
-    return await getBool(SharedPrefKey.isRegistrationDone) ?? false;
+  bool isRegistrationDone() {
+    return getBool(SharedPrefKey.isRegistrationDone) ?? false;
   }
 
-  //token
-  Future<String?> getAccessToken() async {
-    return await getString(SharedPrefKey.accessToken);
+  String? getAccessToken() {
+    return getString(SharedPrefKey.accessToken);
   }
 
   Future<void> setAccessToken(String token) async {
-    return await saveString(SharedPrefKey.accessToken, token);
+    await saveString(SharedPrefKey.accessToken, token);
   }
 
-  // store whole user model as JSON
-  Future<VerifyOtpModel?> getUserModel() async {
-    final jsonString = await getString(SharedPrefKey.userModel);
+  VerifyOtpModel? getUserModel() {
+    final jsonString = getString(SharedPrefKey.userModel);
     if (jsonString == null) return null;
     try {
       final Map<String, dynamic> map =
@@ -58,6 +52,6 @@ extension SharedPref on SharedPrefManager {
 
   Future<void> setUserModel(VerifyOtpModel model) async {
     final jsonString = jsonEncode(model.toJson());
-    return await saveString(SharedPrefKey.userModel, jsonString);
+    await saveString(SharedPrefKey.userModel, jsonString);
   }
 }

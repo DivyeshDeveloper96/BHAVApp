@@ -1,20 +1,26 @@
-import 'dart:io';
-
+import 'dart:async';
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:get/get.dart';
 
-class NetworkUtilis {
-  static Future<bool> isInternetConnected() async {
-    final connectivityResult = await Connectivity().checkConnectivity();
-    if (connectivityResult == ConnectivityResult.none) return false;
-    // Try pinging a real internet resource (Google DNS)
-    try {
-      final result = await InternetAddress.lookup('google.com');
-      if (result.isNotEmpty && result[0].rawAddress.isNotEmpty) {
-        return true;
-      }
-      return false;
-    } on SocketException catch (_) {
-      return false;
-    }
+/// Connectivity service — listens to network changes reactively.
+/// Register at app startup: Get.putAsync(() => ConnectivityService().init())
+class ConnectivityService extends GetxService {
+  final _connectivity = Connectivity();
+  final isConnected = true.obs;
+  StreamSubscription<List<ConnectivityResult>>? _sub;
+
+  Future<ConnectivityService> init() async {
+    final results = await _connectivity.checkConnectivity();
+    isConnected.value = !results.contains(ConnectivityResult.none);
+    _sub = _connectivity.onConnectivityChanged.listen((results) {
+      isConnected.value = !results.contains(ConnectivityResult.none);
+    });
+    return this;
+  }
+
+  @override
+  void onClose() {
+    _sub?.cancel();
+    super.onClose();
   }
 }

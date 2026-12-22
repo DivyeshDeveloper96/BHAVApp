@@ -1,26 +1,29 @@
 import 'dart:convert';
-import 'package:http/http.dart' as http;
+import 'package:dio/dio.dart';
 
 class YouTubeApiService {
   static const _baseUrl = 'https://www.googleapis.com/youtube/v3';
   final String apiKey;
+  final Dio _dio = Dio();
 
   YouTubeApiService(this.apiKey);
 
+  /// Pass [maxResults] to control how many items to fetch (3 for home, 10 for list page).
   Future<Map<String, dynamic>> fetchVideos({
     required String playlistId,
+    int maxResults = 10,
     String? pageToken,
   }) async {
-    final url = Uri.parse(
-      '$_baseUrl/playlistItems'
-          '?part=snippet'
-          '&maxResults=10'
-          '&playlistId=$playlistId'
-          '&pageToken=${pageToken ?? ''}'
-          '&key=$apiKey',
+    final response = await _dio.get(
+      '$_baseUrl/playlistItems',
+      queryParameters: {
+        'part': 'snippet',
+        'maxResults': maxResults,
+        'playlistId': playlistId,
+        if (pageToken != null) 'pageToken': pageToken,
+        'key': apiKey,
+      },
     );
-
-    final res = await http.get(url);
-    return jsonDecode(res.body);
+    return response.data as Map<String, dynamic>;
   }
 }

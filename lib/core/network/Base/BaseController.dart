@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:dio/dio.dart';
 import 'package:get/get.dart';
 import 'Network Manager/ApiManager.dart';
 import 'Network Manager/ApiRequest.dart';
@@ -9,84 +10,74 @@ import 'Network Manager/NetworkUtilis.dart';
 
 class BaseController extends GetxController {
   final ApiManager _networkManager = ApiManager();
+  CancelToken? _cancelToken;
 
   @override
-  onInit() async {
-    super.onInit();
-    print("Base controller initialized");
-    //loadUserRole();
+  void onClose() {
+    _cancelToken?.cancel('Controller disposed');
+    super.onClose();
   }
-
-  @override
-  void onReady() {
-    super.onReady();
-    //loadUserRole();
-  }
-
-  /*Future<void> loadUserRole() async {
-    final savedRole =
-        await SharedPrefManager.instance.getUserRole() ?? UserRole.SpecialEducator;
-    userRole.value = savedRole;
-    print("Role loaded: $savedRole");
-  }*/
 
   Future<ApiResponse<T>?> makeRequest<T>({
     required ApiRequest request,
     required ApiTaskCode taskcode,
   }) async {
-    if (await NetworkUtilis.isInternetConnected()) {
-      onPreExecute(taskcode);
-      final response = await _networkManager.makeRequest<T>(
-        request: request,
-        taskcode: taskcode,
-      );
-      if (response?.isSuccess ?? false) {
-        onSuccess(taskcode);
-      } else {
-        onFailure(taskcode);
-      }
-      return response;
-    } else {
+    final connectivity = Get.find<ConnectivityService>();
+    if (!connectivity.isConnected.value) {
       onNoInternetConnection(taskcode);
       return null;
     }
+
+    _cancelToken = _networkManager.createCancelToken();
+    onPreExecute(taskcode);
+
+    final response = await _networkManager.makeRequest<T>(
+      request: request,
+      taskcode: taskcode,
+      cancelToken: _cancelToken,
+    );
+
+    if (response?.isSuccess ?? false) {
+      onSuccess(taskcode);
+    } else {
+      onFailure(taskcode);
+    }
+    return response;
   }
 
-  Future<ApiResponse<T>?> makeUploadRequest<T>(
-      {required ApiRequest request,
-      required ApiTaskCode taskcode,
-      required File file,
-      required String fileKey}) async {
-    if (await NetworkUtilis.isInternetConnected()) {
-      onPreExecute(taskcode);
-      final response = await _networkManager.uploadRequest<T>(
-        request: request,
-        taskcode: taskcode,
-        file: file,
-        filedKey: fileKey,
-      );
-      if (response?.isSuccess ?? false) {
-        onSuccess(taskcode);
-      } else {
-        onFailure(taskcode);
-      }
-      return response;
-    } else {
+  Future<ApiResponse<T>?> makeUploadRequest<T>({
+    required ApiRequest request,
+    required ApiTaskCode taskcode,
+    required File file,
+    required String fileKey,
+  }) async {
+    final connectivity = Get.find<ConnectivityService>();
+    if (!connectivity.isConnected.value) {
       onNoInternetConnection(taskcode);
       return null;
     }
+
+    _cancelToken = _networkManager.createCancelToken();
+    onPreExecute(taskcode);
+
+    final response = await _networkManager.uploadRequest<T>(
+      request: request,
+      taskcode: taskcode,
+      file: file,
+      filedKey: fileKey,
+      cancelToken: _cancelToken,
+    );
+
+    if (response?.isSuccess ?? false) {
+      onSuccess(taskcode);
+    } else {
+      onFailure(taskcode);
+    }
+    return response;
   }
 
-  void onNoInternetConnection(ApiTaskCode taskCode) {
-    /*UtilsCommon.showToastSnackbar(
-        title: "No Internet!",
-        msg: "Please connect to the internet",
-        type: ToastType.error);*/
-  }
-
+  void onNoInternetConnection(ApiTaskCode taskCode) {}
   void onPreExecute(ApiTaskCode taskCode) {}
-
   void onSuccess(ApiTaskCode taskCode) {}
-
   void onFailure(ApiTaskCode taskCode) {}
 }

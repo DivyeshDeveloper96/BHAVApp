@@ -1,7 +1,6 @@
+import 'package:get/get.dart';
 import '../model/youtube_video.dart';
 import '../services/youtube_api_service.dart';
-import 'package:get/get.dart';
-
 
 class YouTubeController extends GetxController {
   final YouTubeApiService api;
@@ -16,26 +15,30 @@ class YouTubeController extends GetxController {
 
   @override
   void onInit() {
-    fetchMore();
     super.onInit();
+    fetchMore(maxResults: 3); // Only fetch what home needs initially
   }
 
-  Future<void> fetchMore() async {
+  Future<void> fetchMore({int maxResults = 10}) async {
     if (isLoading.value) return;
     isLoading.value = true;
 
-    final data = await api.fetchVideos(
-      playlistId: uploadsPlaylistId,
-      pageToken: nextPageToken.value.isEmpty ? null : nextPageToken.value,
-    );
+    try {
+      final data = await api.fetchVideos(
+        playlistId: uploadsPlaylistId,
+        maxResults: maxResults,
+        pageToken: nextPageToken.value.isEmpty ? null : nextPageToken.value,
+      );
 
-    nextPageToken.value = data['nextPageToken'] ?? '';
-
-    final items = (data['items'] as List)
-        .map((e) => YouTubeVideo.fromJson(e))
-        .toList();
-
-    videos.addAll(items);
-    isLoading.value = false;
+      nextPageToken.value = data['nextPageToken'] ?? '';
+      final items = (data['items'] as List)
+          .map((e) => YouTubeVideo.fromJson(e))
+          .toList();
+      videos.addAll(items);
+    } catch (_) {
+      // Silently fail — videos section just stays empty
+    } finally {
+      isLoading.value = false;
+    }
   }
 }
