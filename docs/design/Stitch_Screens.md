@@ -30,7 +30,8 @@ Many screens exist twice in the project. The **Use** column is the later version
 | OTP | `lib/modules/auth/view/otp_screen.dart` | Built (6 boxes, 40 s resend timer, error banner) |
 | Registration Step 3 | `lib/modules/auth/view/registration_step3_screen.dart` | Built (validation, date picker) |
 | Home | `lib/modules/home/view/home_screen.dart` | Built with sample content; drawer and floating 3-tab bar (Home, Sadhana, Profile) work |
-| Sadhana Report: Devotee Journal Home | `lib/modules/sadhana/view/sadhana_home_screen.dart` | Built (current week, draft banner, this-week action, previous reports, loading, error and empty states, pull to refresh). Report form buttons show "Coming soon" until the Add Report screens are built |
+| Sadhana Report: Devotee Journal Home | `lib/modules/sadhana/view/sadhana_home_screen.dart` | Built (current week, draft banner, this-week action, previous reports, loading, error and empty states, pull to refresh). "New Weekly Report", "Resume" and "Complete" open the Add Report wizard. Tapping a previous report shows "Coming soon" until View Submitted Report is built |
+| Add Report Step 1: Weekly Sadhana Summary | `lib/modules/sadhana/view/sadhana_entry_step1_screen.dart` | Built (japa rounds, early rounds stepper, sleep times, Mangala Arati days and place, book study, lecture hearing, Save Draft, Next, unsaved-changes prompt). Next saves the draft at step 2 and shows a message until Step 2 is built |
 
 The bottom bar (`lib/widgets/app_bottom_nav.dart`) and the side drawer (`lib/widgets/app_drawer.dart`) are shared by all tab screens. The Stitch Sadhana screen shows a 5-tab bar; the app uses the 3 tabs you asked for.
 

@@ -83,6 +83,14 @@ class SadhanaOverview {
 
   bool get actionNeeded => currentStatus == ReportStatus.pending;
 
+  SadhanaOverview withDraft(SadhanaDraft? draft) => SadhanaOverview(
+    periodStart: periodStart,
+    periodEnd: periodEnd,
+    currentStatus: currentStatus,
+    draft: draft,
+    previous: previous,
+  );
+
   String get periodLabel => SadhanaFormat.range(periodStart, periodEnd);
 
   /// "Due Sunday, 29 Nov"
@@ -146,6 +154,20 @@ class SadhanaFormat {
       return '${start.day}–${end.day} ${DateFormat('MMM').format(end)}';
     }
     return '${start.day} ${DateFormat('MMM').format(start)}–${end.day} ${DateFormat('MMM').format(end)}';
+  }
+
+  /// 2026-11-23
+  static String isoDate(DateTime d) => DateFormat('yyyy-MM-dd').format(d);
+
+  /// Minutes after midnight -> ("04:30", "AM") or ("09:30", "PM").
+  static (String, String) time12(int minutes) {
+    final h24 = (minutes ~/ 60) % 24;
+    final m = minutes % 60;
+    final h12 = h24 % 12 == 0 ? 12 : h24 % 12;
+    return (
+      '${h12.toString().padLeft(2, '0')}:${m.toString().padLeft(2, '0')}',
+      h24 < 12 ? 'AM' : 'PM',
+    );
   }
 
   /// 3.5 -> "3.5", 4.0 -> "4.0"

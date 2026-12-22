@@ -41,6 +41,14 @@ Splash, Login, OTP, Registration Step 3 and Home are built from the Stitch desig
 
 Built from Stitch screen `c7683b65d59641d89cf540a53e4ca8dc`. Weeks run Monday to Sunday and follow today's date. Until the Sadhana API is configured, a debug build shows sample content (from the design); a release build calls `ApiService.getSadhanaReports`. The response field names (`period_start`, `period_end`, `status`, `japa_rounds`, `seva_hours`) are assumptions marked `TODO(api)` in `sadhana_models.dart`. Next screens: Add Report Steps 1 to 4, Review, Success, View Submitted, Resume Draft.
 
+### Add Report Step 1 (2026-12-22, branch `feature/sadhana-entry-step1`)
+
+Built from Stitch screen `d402a96039a248f79918b5fedb372cbc`. One wizard controller (`SadhanaEntryController`) is shared by all steps, so Steps 2 to 4 only add fields to `SadhanaEntry` and a screen each.
+
+- **Drafts** are saved on the device in encrypted storage (`SadhanaDraftStore`), one draft at a time. They are not sent to the server yet. The Sadhana home shows the saved step in the draft banner.
+- **Assumptions to confirm:** default weekly target 112 rounds; default wake 04:30 and sleep 21:30 (from the design); at most 16 early rounds; hours 0 to 168 and minutes 0 to 59 per field.
+- Bugs found by tests and fixed: the early-rounds rule was skipped by form validation, and a failing toast could break a flow.
+
 ### What changed in the repo (branch `revamp/core-foundation`)
 
 - `lib/` rebuilt from the Diksha core. Old code is under `legacy/`, excluded from the analyzer.

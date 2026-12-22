@@ -32,6 +32,7 @@ class SecureStorage {
   static const String kUserId = 'secure_user_id';
   static const String kUserProfile = 'secure_user_profile';
   static const String kOfflineMutationQueue = 'secure_offline_mutation_queue';
+  static const String kSadhanaDraft = 'secure_sadhana_draft';
 
   Future<String?> read(String key) => _storage.read(key: key);
 
