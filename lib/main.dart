@@ -12,7 +12,9 @@ import 'package:get/get.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await AppInitService.instance.initialize();
-  AppInitService.instance.startOfflineReplay(OfflineMutationQueue().processQueue);
+  AppInitService.instance.startOfflineReplay(
+    OfflineMutationQueue().processQueue,
+  );
   SessionService.instance.initialize();
   runApp(const MyApp());
 }

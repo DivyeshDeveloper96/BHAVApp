@@ -3,13 +3,35 @@
 Stitch project: **BAVS APP**
 Project ID: `6396100755044634195`
 Project link: https://stitch.withgoogle.com/projects/6396100755044634195
-Design system used: **Devotional Serenity** (`assets/9d1a082220e24bdabc0f95a96bad9a22`). Saffron `#B45309`, parchment `#FFF8F5`, Noto Serif headings, Plus Jakarta Sans body, light mode only.
-Style guide: `BHAVApp-UI-Style-Guide.md` (screen ID `6264321091045550207`). The Flutter theme in `lib/core/theme/` is built from it.
+## Palette conflict (needs your decision)
+
+The project contains two different looks, and the screens do not agree with the written style guide.
+
+| Look | Design system | Used by |
+|---|---|---|
+| **Blue** (primary `#0D4081`, bg `#FAFAFA`, Plus Jakarta Sans only) | Calm Institutional (`assets/68196917a6ff405c894178402bebe635`) | The later set of screens (the `Use` column below): Splash, Login, OTP, Registration Step 3, Home, and the Sadhana screens |
+| **Saffron** (primary `#B45309`, parchment `#FFF8F5`, Noto Serif headings) | Devotional Serenity (`assets/9d1a082220e24bdabc0f95a96bad9a22`) and `BHAVApp-UI-Style-Guide.md` (screen ID `6264321091045550207`) | The older set (the `Older` column), the style guide, and the 3 screens generated on 2026-12-22 (Edit Profile, Registration Steps 1 and 2) |
+
+**What the Flutter app uses today:** the blue look, because the five screens built so far (Splash, Login, OTP, Registration Step 3, Home) are blue. Colours live only in `lib/core/theme/app_colors.dart`, so switching to saffron is a one-file change.
+
+**Inconsistency to resolve:** Edit Profile and Registration Steps 1 and 2 were generated in saffron. They should be regenerated in Calm Institutional (or the five built screens moved to saffron) before those screens are built.
 
 Open any screen by its ID in Stitch, or fetch HTML/screenshot through the MCP tools (`get_screen`, `download_file`).
 Screen name format: `projects/6396100755044634195/screens/<ID>`.
 
-Many screens exist twice in the project. The **Use** column is the later version (the one whose files are stored as `fileEntries`, generated after the first set). Treat it as final unless you say otherwise. The **Older** column is kept for reference.
+Many screens exist twice in the project. The **Use** column is the later version (the one whose files are stored as `fileEntries`). The **Older** column is kept for reference.
+
+## Built in Flutter
+
+| Screen | Flutter file | State |
+|---|---|---|
+| Splash | `lib/modules/splash/splash_screen.dart` | Built |
+| Login | `lib/modules/auth/view/login_screen.dart` | Built (validation, loading, error toast) |
+| OTP | `lib/modules/auth/view/otp_screen.dart` | Built (6 boxes, 40 s resend timer, error banner) |
+| Registration Step 3 | `lib/modules/auth/view/registration_step3_screen.dart` | Built (validation, date picker) |
+| Home | `lib/modules/home/view/home_screen.dart` | Built with sample content; drawer and floating tab bar work |
+
+API calls on these screens go through `ApiService`. Until the endpoints are configured, a **debug build** continues to the next screen as if the call succeeded (`lib/utils/design_preview.dart`). A **release build** never does, so a missing configuration cannot skip login.
 
 ## 1. Login and Registration
 

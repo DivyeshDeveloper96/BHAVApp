@@ -79,7 +79,10 @@ void main() {
   test('HTTP 200 with a failed envelope is reported as failure', () async {
     adapter.onPost(
       '$_base/verify',
-      (s) => s.reply(200, {'ResponseStatus': 'Fail', 'ResponseMessage': 'Invalid OTP'}),
+      (s) => s.reply(200, {
+        'ResponseStatus': 'Fail',
+        'ResponseMessage': 'Invalid OTP',
+      }),
       data: Matchers.any,
     );
     final res = await client().request<AuthSession>(
@@ -95,7 +98,9 @@ void main() {
     // If a refresh ran, the stored token would become 'new'.
     adapter.onPost(
       '$_base/refresh',
-      (s) => s.reply(200, {'data': {'access_token': 'new'}}),
+      (s) => s.reply(200, {
+        'data': {'access_token': 'new'},
+      }),
       data: Matchers.any,
     );
     adapter.onPost(
@@ -130,7 +135,10 @@ void main() {
       )
       ..onGet(
         '$_base/profile',
-        (s) => s.reply(200, {'success': true, 'data': {'name': 'Asha'}}),
+        (s) => s.reply(200, {
+          'success': true,
+          'data': {'name': 'Asha'},
+        }),
         headers: {'Authorization': 'Bearer new'},
       );
 
@@ -153,11 +161,16 @@ void main() {
         (s) => s.reply(401, {'success': false}),
         headers: {'Authorization': 'Bearer old'},
       )
-      ..onPost('$_base/refresh', (s) => s.reply(401, {'success': false}),
-          data: Matchers.any);
+      ..onPost(
+        '$_base/refresh',
+        (s) => s.reply(401, {'success': false}),
+        data: Matchers.any,
+      );
 
     var expired = false;
-    final sub = SessionExpiredNotifier().onSessionExpired.listen((_) => expired = true);
+    final sub = SessionExpiredNotifier().onSessionExpired.listen(
+      (_) => expired = true,
+    );
 
     // reset() cleared the memory token; reload it from storage.
     await SharedPrefManager.instance.setLoginStatus(true);

@@ -54,25 +54,26 @@ class NetworkMetrics {
 
   /// Returns a snapshot of all collected metrics.
   MetricsSnapshot get snapshot => MetricsSnapshot(
-        totalRequests: _stats.values.fold(0, (sum, s) => sum + s.totalRequests),
-        totalErrors: _stats.values.fold(0, (sum, s) => sum + s.errorCount),
-        cacheHitRate: _totalCacheRequests > 0
-            ? _cacheHits / _totalCacheRequests
-            : 0.0,
-        averageDuration: _globalAverageDuration,
-        endpoints: Map.fromEntries(
-          _stats.entries.map((e) => MapEntry(e.key, e.value.toSnapshot())),
-        ),
-      );
+    totalRequests: _stats.values.fold(0, (sum, s) => sum + s.totalRequests),
+    totalErrors: _stats.values.fold(0, (sum, s) => sum + s.errorCount),
+    cacheHitRate:
+        _totalCacheRequests > 0 ? _cacheHits / _totalCacheRequests : 0.0,
+    averageDuration: _globalAverageDuration,
+    endpoints: Map.fromEntries(
+      _stats.entries.map((e) => MapEntry(e.key, e.value.toSnapshot())),
+    ),
+  );
 
   int get _totalCacheRequests => _cacheHits + _cacheMisses;
 
   Duration get _globalAverageDuration {
-    final allDurations = _stats.values
-        .expand((s) => s.recentDurations)
-        .toList();
+    final allDurations =
+        _stats.values.expand((s) => s.recentDurations).toList();
     if (allDurations.isEmpty) return Duration.zero;
-    final totalMs = allDurations.fold<int>(0, (sum, d) => sum + d.inMilliseconds);
+    final totalMs = allDurations.fold<int>(
+      0,
+      (sum, d) => sum + d.inMilliseconds,
+    );
     return Duration(milliseconds: totalMs ~/ allDurations.length);
   }
 
@@ -86,14 +87,18 @@ class NetworkMetrics {
     debugPrint('  Total Requests: ${s.totalRequests}');
     debugPrint('  Total Errors:   ${s.totalErrors}');
     debugPrint('  Error Rate:     ${(s.errorRate * 100).toStringAsFixed(1)}%');
-    debugPrint('  Cache Hit Rate: ${(s.cacheHitRate * 100).toStringAsFixed(1)}%');
+    debugPrint(
+      '  Cache Hit Rate: ${(s.cacheHitRate * 100).toStringAsFixed(1)}%',
+    );
     debugPrint('  Avg Duration:   ${s.averageDuration.inMilliseconds}ms');
     debugPrint('──────────────────────────────────────────');
     for (final entry in s.endpoints.entries) {
       final ep = entry.value;
-      debugPrint('  ${entry.key}: ${ep.totalRequests} reqs, '
-          '${ep.errorCount} errors, '
-          'avg ${ep.averageDuration.inMilliseconds}ms');
+      debugPrint(
+        '  ${entry.key}: ${ep.totalRequests} reqs, '
+        '${ep.errorCount} errors, '
+        'avg ${ep.averageDuration.inMilliseconds}ms',
+      );
     }
     debugPrint('══════════════════════════════════════════');
   }
@@ -157,18 +162,21 @@ class _EndpointStats {
 
   Duration get averageDuration {
     if (recentDurations.isEmpty) return Duration.zero;
-    final totalMs = recentDurations.fold<int>(0, (s, d) => s + d.inMilliseconds);
+    final totalMs = recentDurations.fold<int>(
+      0,
+      (s, d) => s + d.inMilliseconds,
+    );
     return Duration(milliseconds: totalMs ~/ recentDurations.length);
   }
 
   EndpointSnapshot toSnapshot() => EndpointSnapshot(
-        totalRequests: totalRequests,
-        successCount: successCount,
-        errorCount: errorCount,
-        cacheHits: cacheHits,
-        cacheMisses: cacheMisses,
-        averageDuration: averageDuration,
-      );
+    totalRequests: totalRequests,
+    successCount: successCount,
+    errorCount: errorCount,
+    cacheHits: cacheHits,
+    cacheMisses: cacheMisses,
+    averageDuration: averageDuration,
+  );
 }
 
 // ---------------------------------------------------------------------------

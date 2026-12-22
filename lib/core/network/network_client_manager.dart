@@ -61,11 +61,13 @@ class NetworkClientManager {
 
   NetworkClientManager({required this.baseUrl}) {
     _dio = _dioInstances.putIfAbsent(baseUrl, () {
-      final dio = Dio(BaseOptions(
-        connectTimeout: const Duration(seconds: 30),
-        receiveTimeout: const Duration(seconds: 60),
-        sendTimeout: const Duration(seconds: 60),
-      ));
+      final dio = Dio(
+        BaseOptions(
+          connectTimeout: const Duration(seconds: 30),
+          receiveTimeout: const Duration(seconds: 60),
+          sendTimeout: const Duration(seconds: 60),
+        ),
+      );
       if (testAdapter != null) {
         dio.httpClientAdapter = testAdapter!;
       } else {
@@ -153,12 +155,16 @@ class NetworkClientManager {
     if (_isOffline) {
       // Never queue login/OTP calls: a stale OTP replay would be wrong and
       // unsafe. Only data mutations are queued.
-      final queueable = config.requestType != RequestType.get &&
+      final queueable =
+          config.requestType != RequestType.get &&
           !config.isPublic &&
           config != ApiInput.logout;
       if (queueable) {
-        await OfflineMutationQueue()
-            .enqueue(apiInput: config, model: model, pathParam: pathParam);
+        await OfflineMutationQueue().enqueue(
+          apiInput: config,
+          model: model,
+          pathParam: pathParam,
+        );
         return _failure<T>(
           'No internet connection. Your request will be sent when you are back online.',
           code: 'queued_offline',
@@ -195,9 +201,14 @@ class NetworkClientManager {
     void Function(double progress)? onProgress,
   }) async {
     if (!config.isConfigured) {
-      return _failure<T>('This feature is not available yet.', code: 'not_configured');
+      return _failure<T>(
+        'This feature is not available yet.',
+        code: 'not_configured',
+      );
     }
-    if (_isOffline) return _failure<T>('No internet connection.', code: 'offline');
+    if (_isOffline) {
+      return _failure<T>('No internet connection.', code: 'offline');
+    }
 
     try {
       final file = await MultipartFile.fromFile(
@@ -215,11 +226,12 @@ class NetworkClientManager {
           extra: {'isPublic': config.isPublic},
         ),
         cancelToken: _token,
-        onSendProgress: onProgress == null
-            ? null
-            : (sent, total) {
-                if (total > 0) onProgress(sent / total);
-              },
+        onSendProgress:
+            onProgress == null
+                ? null
+                : (sent, total) {
+                  if (total > 0) onProgress(sent / total);
+                },
       );
       return _handleResponse<T>(response, config);
     } on DioException catch (e) {
@@ -245,7 +257,8 @@ class NetworkClientManager {
     try {
       return await _perform<T>(config, model, pathParam);
     } on DioException catch (e) {
-      final retryable = config.requestType == RequestType.get &&
+      final retryable =
+          config.requestType == RequestType.get &&
           (e.type == DioExceptionType.connectionTimeout ||
               e.type == DioExceptionType.receiveTimeout ||
               e.type == DioExceptionType.sendTimeout ||
@@ -267,9 +280,10 @@ class NetworkClientManager {
     BaseRequestModel? model,
     String? pathParam,
   ) async {
-    final url = pathParam != null
-        ? config.urlWithParam(baseUrl, pathParam)
-        : config.url(baseUrl);
+    final url =
+        pathParam != null
+            ? config.urlWithParam(baseUrl, pathParam)
+            : config.url(baseUrl);
     final query = config.query(model);
     final body = config.body(model);
     final metrics = NetworkMetrics();
@@ -282,7 +296,11 @@ class NetworkClientManager {
       if (cached != null) {
         metrics.recordCacheHit(name);
         return _handleResponse<T>(
-          Response(requestOptions: RequestOptions(path: url), data: cached, statusCode: 200),
+          Response(
+            requestOptions: RequestOptions(path: url),
+            data: cached,
+            statusCode: 200,
+          ),
           config,
         );
       }
@@ -304,7 +322,10 @@ class NetworkClientManager {
         options: Options(
           method: config.requestType.name.toUpperCase(),
           headers: headers,
-          contentType: config.isFormUrlEncoded ? Headers.formUrlEncodedContentType : null,
+          contentType:
+              config.isFormUrlEncoded
+                  ? Headers.formUrlEncodedContentType
+                  : null,
           receiveTimeout: config.requestTimeout,
           sendTimeout: config.requestTimeout,
           extra: {'isPublic': config.isPublic},
@@ -321,7 +342,11 @@ class NetworkClientManager {
           metrics.recordCacheHit(name);
           metrics.recordSuccess(name, stopwatch.elapsed);
           return _handleResponse<T>(
-            Response(requestOptions: RequestOptions(path: url), data: cachedBody, statusCode: 200),
+            Response(
+              requestOptions: RequestOptions(path: url),
+              data: cachedBody,
+              statusCode: 200,
+            ),
             config,
           );
         }
@@ -331,15 +356,29 @@ class NetworkClientManager {
       if (result?.isSuccess == true) {
         metrics.recordSuccess(name, stopwatch.elapsed);
       } else {
-        metrics.recordError(name, stopwatch.elapsed, statusCode: response.statusCode);
+        metrics.recordError(
+          name,
+          stopwatch.elapsed,
+          statusCode: response.statusCode,
+        );
       }
 
       final ok = response.statusCode == 200 || response.statusCode == 201;
-      if (isGet && ok && result?.isSuccess == true && response.data is Map<String, dynamic>) {
+      if (isGet &&
+          ok &&
+          result?.isSuccess == true &&
+          response.data is Map<String, dynamic>) {
         final data = response.data as Map<String, dynamic>;
-        ResponseCache().put(cacheKey, data, ttl: config.cacheTtl, group: config.cacheGroup);
+        ResponseCache().put(
+          cacheKey,
+          data,
+          ttl: config.cacheTtl,
+          group: config.cacheGroup,
+        );
         final etag = response.headers.value('etag');
-        if (etag != null && etag.isNotEmpty) ETagCache().put(cacheKey, etag, data);
+        if (etag != null && etag.isNotEmpty) {
+          ETagCache().put(cacheKey, etag, data);
+        }
       }
 
       if (!isGet && ok && result?.isSuccess == true) {
@@ -349,17 +388,21 @@ class NetworkClientManager {
       return result;
     } on DioException catch (e) {
       stopwatch.stop();
-      metrics.recordError(name, stopwatch.elapsed, statusCode: e.response?.statusCode);
+      metrics.recordError(
+        name,
+        stopwatch.elapsed,
+        statusCode: e.response?.statusCode,
+      );
       rethrow;
     }
   }
 
   /// True when [json] carries any envelope field (status, message or data).
   static bool _hasEnvelope(Map<String, dynamic> json) => [
-        ...ApiEnvelope.successFlagKeys,
-        ...ApiEnvelope.statusKeys,
-        ...ApiEnvelope.dataKeys,
-      ].any(json.containsKey);
+    ...ApiEnvelope.successFlagKeys,
+    ...ApiEnvelope.statusKeys,
+    ...ApiEnvelope.dataKeys,
+  ].any(json.containsKey);
 
   BaseResponse<T>? _handleResponse<T>(Response response, ApiInput config) {
     final status = response.statusCode;
@@ -370,9 +413,12 @@ class NetworkClientManager {
     if (body == null || body is String) {
       return BaseResponse<T>(
         success: okStatus || status == 204,
-        errorDescription: okStatus || status == 204
-            ? null
-            : (body is String && body.isNotEmpty ? 'Unexpected response format' : null),
+        errorDescription:
+            okStatus || status == 204
+                ? null
+                : (body is String && body.isNotEmpty
+                    ? 'Unexpected response format'
+                    : null),
         statusCode: status,
       );
     }
@@ -389,16 +435,19 @@ class NetworkClientManager {
       );
     }
 
-    if (!okStatus) return BaseResponse<T>.fromJson(body, null, statusCode: status);
+    if (!okStatus) {
+      return BaseResponse<T>.fromJson(body, null, statusCode: status);
+    }
 
     // HTTP 200 with an envelope that reports failure.
     if (_hasEnvelope(body) && !BaseResponse.envelopeSuccess(body)) {
       return BaseResponse<T>.fromJson(body, null, statusCode: status);
     }
 
-    final payload = TaskParserRegistry.usesFullBody(config)
-        ? body
-        : (_hasEnvelope(body) ? BaseResponse.envelopeData(body) : body);
+    final payload =
+        TaskParserRegistry.usesFullBody(config)
+            ? body
+            : (_hasEnvelope(body) ? BaseResponse.envelopeData(body) : body);
     return _parsed<T>(config, payload, body, status);
   }
 
@@ -410,7 +459,11 @@ class NetworkClientManager {
   ) {
     final result = TaskParserRegistry.parse<T>(config, payload);
     if (result.isSuccess) {
-      return BaseResponse<T>.fromParsedData(result.data as T, rawBody, statusCode: status);
+      return BaseResponse<T>.fromParsedData(
+        result.data as T,
+        rawBody,
+        statusCode: status,
+      );
     }
     return BaseResponse<T>(
       success: false,
@@ -420,7 +473,8 @@ class NetworkClientManager {
     );
   }
 
-  BaseResponse<T> _failure<T>(String message, {String? code}) => BaseResponse<T>(
+  BaseResponse<T> _failure<T>(String message, {String? code}) =>
+      BaseResponse<T>(
         success: false,
         errorDescription: message,
         error: code ?? message,
@@ -429,7 +483,11 @@ class NetworkClientManager {
   BaseResponse<T>? _handleError<T>(DioException e) {
     final data = e.response?.data;
     if (data is Map<String, dynamic>) {
-      return BaseResponse<T>.fromJson(data, null, statusCode: e.response?.statusCode);
+      return BaseResponse<T>.fromJson(
+        data,
+        null,
+        statusCode: e.response?.statusCode,
+      );
     }
 
     final code = e.response?.statusCode;
@@ -469,13 +527,20 @@ class NetworkClientManager {
     OfflineMutationQueue().onReplay = (mutation) async {
       final input = OfflineMutationQueue.resolveApiInput(mutation.apiInputName);
       if (input == null) return true; // unknown endpoint: drop it
-      final model = mutation.modelJson != null
-          ? RawBodyRequestModel(
-              Map<String, dynamic>.from(jsonDecode(mutation.modelJson!) as Map))
-          : null;
+      final model =
+          mutation.modelJson != null
+              ? RawBodyRequestModel(
+                Map<String, dynamic>.from(
+                  jsonDecode(mutation.modelJson!) as Map,
+                ),
+              )
+              : null;
       final client = NetworkClientManager(baseUrl: input.server.baseUrl);
-      final res = await client.request<dynamic>(input,
-          model: model, pathParam: mutation.pathParam);
+      final res = await client.request<dynamic>(
+        input,
+        model: model,
+        pathParam: mutation.pathParam,
+      );
       return res?.isSuccess ?? false;
     };
   }

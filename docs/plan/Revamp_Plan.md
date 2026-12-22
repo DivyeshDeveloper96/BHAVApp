@@ -26,6 +26,17 @@ All three tasks were executed after approval. Defaults used for the open questio
 | 3. Design screens for Login/Registration, Profile, Sadhana Report, Home | Index written, 3 missing screens generated | `docs/design/Stitch_Screens.md` |
 | 3. API integration | Not started (waiting on API details) | Q6 to Q10 below |
 
+### Screens built (2026-12-22, branch `feature/screens-auth-home`)
+
+Splash, Login, OTP, Registration Step 3 and Home are built from the Stitch designs. Details and file paths: `docs/design/Stitch_Screens.md`.
+
+- The five screens use the blue Calm Institutional look, so `app_colors.dart`, `app_text_styles.dart` and `light_theme.dart` were rewritten (Plus Jakarta Sans only, no dark theme). This conflicts with the saffron style guide. See "Palette conflict" in `docs/design/Stitch_Screens.md`.
+- Shared widgets: `lib/widgets/app_widgets.dart` (button, card, fields, segmented control), `app_toast.dart`.
+- Controllers: `lib/modules/auth/controller/`, `lib/modules/home/controller/` (GetX, bindings in `lib/core/di/`).
+- 21 tests pass, including renders on a 360 x 640 phone at 1.35x text size. Two real bugs found and fixed by those tests: an `Obx` that read its state outside its builder, and a lazy list that would have skipped validating off-screen fields.
+- Not verified: how the screens look on a device or emulator (none was reachable), iOS build.
+- Home content and images are sample data. Home images are placeholders because the Stitch image URLs could not be copied reliably.
+
 ### What changed in the repo (branch `revamp/core-foundation`)
 
 - `lib/` rebuilt from the Diksha core. Old code is under `legacy/`, excluded from the analyzer.

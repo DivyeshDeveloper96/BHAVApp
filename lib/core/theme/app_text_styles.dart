@@ -3,55 +3,63 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';
 
-/// Typography (style guide section 4).
-/// Headings and quotes: Noto Serif. Everything else: Plus Jakarta Sans.
+/// Typography from the Stitch screens: Plus Jakarta Sans for every role.
 class AppTextStyles {
   const AppTextStyles._();
 
-  static TextStyle _serif(double size, FontWeight w, {double? height, FontStyle? style}) =>
-      GoogleFonts.notoSerif(
-        fontSize: size,
-        fontWeight: w,
-        height: height,
-        fontStyle: style,
-        color: AppColors.textPrimary,
-      );
+  static TextStyle _t(
+    double size,
+    FontWeight weight, {
+    double? height,
+    double? spacing,
+    Color color = AppColors.textPrimary,
+    FontStyle? style,
+  }) => GoogleFonts.plusJakartaSans(
+    fontSize: size,
+    fontWeight: weight,
+    height: height != null ? height / size : null,
+    letterSpacing: spacing,
+    color: color,
+    fontStyle: style,
+  );
 
-  static TextStyle _sans(double size, FontWeight w, {double? height, double? spacing}) =>
-      GoogleFonts.plusJakartaSans(
-        fontSize: size,
-        fontWeight: w,
-        height: height,
-        letterSpacing: spacing,
-        color: AppColors.textPrimary,
-      );
+  static TextStyle get largeTitle =>
+      _t(34, FontWeight.w600, height: 40, spacing: -0.8);
+  static TextStyle get headline =>
+      _t(24, FontWeight.w600, height: 32, spacing: -0.4);
+  static TextStyle get headlineMd => _t(22, FontWeight.w600, height: 30);
+  static TextStyle get title =>
+      _t(20, FontWeight.w600, height: 28, spacing: -0.2);
+  static TextStyle get headlineSm => _t(18, FontWeight.w600, height: 26);
+  static TextStyle get subtitle =>
+      _t(16, FontWeight.w600, height: 24, spacing: -0.1);
 
-  // Headlines (serif, semibold)
-  static TextStyle get headlineLarge => _serif(28, FontWeight.w600, height: 1.3);
-  static TextStyle get headlineMedium => _serif(24, FontWeight.w600, height: 1.3);
-  static TextStyle get headlineSmall => _serif(20, FontWeight.w600, height: 1.35);
+  static TextStyle get bodyLg => _t(16, FontWeight.w400, height: 24);
+  static TextStyle get bodyMd =>
+      _t(14, FontWeight.w400, height: 20, color: AppColors.textSecondary);
+  static TextStyle get bodySm =>
+      _t(12, FontWeight.w400, height: 18, color: AppColors.textSecondary);
 
-  // Titles (sans, semibold)
-  static TextStyle get titleLarge => _sans(18, FontWeight.w600, height: 1.4);
-  static TextStyle get titleMedium => _sans(16, FontWeight.w600, height: 1.4);
+  static TextStyle get labelLg => _t(14, FontWeight.w600, height: 20);
+  static TextStyle get labelMd => _t(14, FontWeight.w500, height: 20);
+  static TextStyle get labelSm => _t(11, FontWeight.w600, height: 14);
+  static TextStyle get button =>
+      _t(16, FontWeight.w600, height: 24, spacing: -0.1, color: Colors.white);
 
-  // Body (sans, regular, relaxed line height)
-  static TextStyle get bodyLarge => _sans(16, FontWeight.w400, height: 1.55);
-  static TextStyle get bodyMedium =>
-      _sans(14, FontWeight.w400, height: 1.55).copyWith(color: AppColors.textSecondary);
-  static TextStyle get bodySmall =>
-      _sans(12, FontWeight.w400, height: 1.5).copyWith(color: AppColors.textHint);
+  /// Small uppercase tag or eyebrow.
+  static TextStyle get eyebrow => _t(
+    11,
+    FontWeight.w600,
+    height: 14,
+    spacing: 1.0,
+    color: AppColors.primary,
+  );
 
-  // Labels (sans, medium/semibold)
-  static TextStyle get labelLarge => _sans(14, FontWeight.w600, height: 1.4);
-  static TextStyle get labelMedium => _sans(12, FontWeight.w500, height: 1.4);
-
-  /// Small status tags and eyebrow text: uppercase, wide letter spacing.
-  static TextStyle get eyebrow => _sans(11, FontWeight.w700, spacing: 1.2)
-      .copyWith(color: AppColors.saffron);
-
-  /// Scripture quotes, blessings: serif italic.
-  static TextStyle get quote =>
-      _serif(16, FontWeight.w400, height: 1.6, style: FontStyle.italic)
-          .copyWith(color: AppColors.textSecondary);
+  static TextStyle get quote => _t(
+    15,
+    FontWeight.w400,
+    height: 24,
+    color: AppColors.textSecondary,
+    style: FontStyle.italic,
+  );
 }

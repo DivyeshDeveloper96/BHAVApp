@@ -12,8 +12,11 @@ class PlaceholderScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(title)),
       body: Center(
-        child: Text('$title\n(design pending)',
-            textAlign: TextAlign.center, style: AppTextStyles.bodyMedium),
+        child: Text(
+          '$title\n(design pending)',
+          textAlign: TextAlign.center,
+          style: AppTextStyles.bodyMd,
+        ),
       ),
     );
   }

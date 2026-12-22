@@ -15,6 +15,8 @@ class VerifyOtpRequest extends BaseRequestModel {
   const VerifyOtpRequest({required this.phone, required this.otp});
 
   @override
-  Map<String, dynamic> toMap() =>
-      {RequestFields.phone: phone, RequestFields.otp: otp};
+  Map<String, dynamic> toMap() => {
+    RequestFields.phone: phone,
+    RequestFields.otp: otp,
+  };
 }

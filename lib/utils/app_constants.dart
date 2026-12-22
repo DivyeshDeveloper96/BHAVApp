@@ -49,6 +49,5 @@ class AppConstants {
     isProduction: true,
   );
 
-  static EnvironmentConfig get current =>
-      AppConfig.isDev ? dev : prod;
+  static EnvironmentConfig get current => AppConfig.isDev ? dev : prod;
 }

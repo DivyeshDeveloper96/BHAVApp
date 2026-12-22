@@ -71,8 +71,7 @@ class CertificatePinning {
     X509Certificate cert,
     String host,
     int port,
-  ) =>
-      _validateCertificate(cert, host, port);
+  ) => _validateCertificate(cert, host, port);
 
   @visibleForTesting
   static String computeCertHashForTesting(X509Certificate cert) =>
@@ -84,9 +83,10 @@ class CertificatePinning {
     final adapter = dio.httpClientAdapter;
     if (adapter is IOHttpClientAdapter) {
       adapter.createHttpClient = () {
-        final client = HttpClient()
-          ..idleTimeout = const Duration(seconds: 15)
-          ..maxConnectionsPerHost = 6;
+        final client =
+            HttpClient()
+              ..idleTimeout = const Duration(seconds: 15)
+              ..maxConnectionsPerHost = 6;
 
         // Enable certificate pinning in release mode
         if (isPinningEnabled) {
@@ -97,9 +97,10 @@ class CertificatePinning {
       };
 
       // Enable HTTP/2 via ALPN protocol negotiation
-      adapter.validateCertificate = isPinningEnabled
-          ? (cert, host, port) => _validateCertificate(cert!, host, port)
-          : null;
+      adapter.validateCertificate =
+          isPinningEnabled
+              ? (cert, host, port) => _validateCertificate(cert!, host, port)
+              : null;
     }
   }
 

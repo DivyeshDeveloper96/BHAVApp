@@ -19,9 +19,10 @@ class NetworkLogger {
   }) {
     if (!kDebugMode) return;
 
-    final buffer = StringBuffer()
-      ..writeln('┌──────────────────────────────────────────')
-      ..writeln('│ ➡️  REQUEST: $method $url');
+    final buffer =
+        StringBuffer()
+          ..writeln('┌──────────────────────────────────────────')
+          ..writeln('│ ➡️  REQUEST: $method $url');
 
     if (queryParams != null && queryParams.isNotEmpty) {
       buffer.writeln('│ 📎 Query: ${_prettyEncode(redact(queryParams))}');
@@ -40,19 +41,16 @@ class NetworkLogger {
     _log(buffer.toString(), name: 'HTTP-REQ');
   }
 
-  static void logResponse(
-    int statusCode,
-    String url, {
-    dynamic responseBody,
-  }) {
+  static void logResponse(int statusCode, String url, {dynamic responseBody}) {
     if (!kDebugMode) return;
 
     final isSuccess = statusCode >= 200 && statusCode < 300;
     final icon = isSuccess ? '✅' : '⚠️';
 
-    final buffer = StringBuffer()
-      ..writeln('┌──────────────────────────────────────────')
-      ..writeln('│ $icon RESPONSE: $statusCode from $url');
+    final buffer =
+        StringBuffer()
+          ..writeln('┌──────────────────────────────────────────')
+          ..writeln('│ $icon RESPONSE: $statusCode from $url');
 
     if (responseBody != null) {
       buffer.writeln('│ 📨 Body:');
@@ -66,10 +64,11 @@ class NetworkLogger {
   static void logError(String error, String url, {dynamic errorBody}) {
     if (!kDebugMode) return;
 
-    final buffer = StringBuffer()
-      ..writeln('┌──────────────────────────────────────────')
-      ..writeln('│ ❌ ERROR: $error')
-      ..writeln('│ 🔗 URL: $url');
+    final buffer =
+        StringBuffer()
+          ..writeln('┌──────────────────────────────────────────')
+          ..writeln('│ ❌ ERROR: $error')
+          ..writeln('│ 🔗 URL: $url');
 
     if (errorBody != null) {
       buffer.writeln('│ 📨 Error Body:');
@@ -105,12 +104,14 @@ class NetworkLogger {
   @visibleForTesting
   static dynamic redact(dynamic value) {
     if (value is Map) {
-      return value.map((k, v) => MapEntry(
-            k,
-            _sensitiveKeys.contains(k.toString().toLowerCase())
-                ? '***'
-                : redact(v),
-          ));
+      return value.map(
+        (k, v) => MapEntry(
+          k,
+          _sensitiveKeys.contains(k.toString().toLowerCase())
+              ? '***'
+              : redact(v),
+        ),
+      );
     }
     if (value is List) return value.map(redact).toList();
     return value;
@@ -142,10 +143,7 @@ class NetworkLogger {
 
   /// Indents each line with │ for visual alignment in the log box.
   static String _indent(String text) {
-    return text
-        .split('\n')
-        .map((line) => '│   $line')
-        .join('\n');
+    return text.split('\n').map((line) => '│   $line').join('\n');
   }
 
   /// Uses dart:developer log for full-length output (no truncation).

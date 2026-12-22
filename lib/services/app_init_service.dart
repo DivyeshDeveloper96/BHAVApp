@@ -23,7 +23,9 @@ class AppInitService {
 
   Future<void> _initFirebase() async {
     try {
-      await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
     } catch (e) {
       // Firebase is optional for the core foundation. Do not block start-up.
       debugPrint('[AppInit] Firebase not initialised: $e');
